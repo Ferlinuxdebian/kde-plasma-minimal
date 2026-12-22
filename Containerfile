@@ -100,7 +100,7 @@ RUN export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH}" && \
     rm -rfv /var/log/* /tmp/* /var/tmp/*
 
 # Configurações finais e política de assinatura.
-# Ficam depois dos passos pesados para não invalidar o cache do NVIDIA/GNOME.
+# Ficam depois dos passos pesados para não invalidar o cache do NVIDIA/Plasma.
 COPY config/ /run/build-inputs/config/
 COPY security/ /run/build-inputs/security/
 
@@ -134,7 +134,7 @@ RUN test -f /run/build-inputs/security/cosign.pub || \
     install -Dm644 /run/build-inputs/config/systemd/post-install.timer /usr/lib/systemd/system/post-install.timer && \
     install -Dm644 /run/build-inputs/security/policy.json /etc/containers/policy.json && \
     install -Dm644 /run/build-inputs/security/registries.d/ghcr.yaml /etc/containers/registries.d/ghcr.yaml && \
-    install -Dm644 /run/build-inputs/security/cosign.pub /etc/pki/containers/bootc-gnome.pub && \
+    install -Dm644 /run/build-inputs/security/cosign.pub /etc/pki/containers/bootc-kde.pub && \
     mkdir -vp /var/opt /var/usrlocal && \
     rm -rfv /opt /usr/local && \
     ln -vrs /var/opt /opt && \

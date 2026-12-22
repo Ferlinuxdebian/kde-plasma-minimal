@@ -155,7 +155,7 @@ abaixo.
 | Verificar atualização | `sudo bootc upgrade --check` |
 | Atualizar | `sudo bootc upgrade` |
 | Reverter para a anterior | `sudo bootc rollback` |
-| Trocar de imagem/tag | `sudo bootc switch ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45:latest` |
+| Trocar de imagem/tag | `sudo bootc switch ghcr.io/ferlinuxdebian/kde-plasma-minimal:latest` |
 | Ver o que mudou entre versões | `rpm-ostree db diff` |
 
 ## Solução de problemas

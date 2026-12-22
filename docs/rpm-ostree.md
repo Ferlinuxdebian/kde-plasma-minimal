@@ -212,7 +212,7 @@ sudo rpm-ostree rebase fedora:fedora/44/x86_64/silverblue
 Em bootc, o equivalente é trocar a imagem de container:
 
 ```bash
-sudo bootc switch ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45:latest
+sudo bootc switch ghcr.io/ferlinuxdebian/kde-plasma-minimal:latest
 ```
 
 ## Pinar uma imagem

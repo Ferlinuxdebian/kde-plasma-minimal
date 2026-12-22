@@ -5,7 +5,7 @@ mesmo quando **nenhum pacote mudou**, como diagnosticar exatamente quais
 camadas estão causando isso e como aplicar as correções em outras imagens.
 
 O caso usado como exemplo é a imagem
-`ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45`, mas os conceitos e as receitas
+`ghcr.io/ferlinuxdebian/kde-plasma-minimal`, mas os conceitos e as receitas
 valem para qualquer imagem bootc/baseada em camadas OCI.
 
 ## Sumário
@@ -148,7 +148,7 @@ build da base de forma não determinística.
 e do kmod NVIDIA, com `--reproducible`:
 
 ```dockerfile
-# depois de instalar kernel-modules-extra, kmod NVIDIA, GNOME, etc.
+# depois de instalar kernel-modules-extra, kmod NVIDIA, Plasma, etc.
 RUN export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH}" && \
     kver="$(rpm -q kernel-core --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}')" && \
     dracut --force --reproducible --no-hostonly \

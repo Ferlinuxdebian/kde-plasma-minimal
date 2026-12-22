@@ -6,10 +6,10 @@
   ],
   "transports": {
     "docker": {
-      "ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45": [
+      "ghcr.io/ferlinuxdebian/kde-plasma-minimal": [
         {
           "type": "sigstoreSigned",
-          "keyPath": "/etc/pki/containers/bootc-gnome.pub",
+          "keyPath": "/etc/pki/containers/bootc-kde.pub",
           "signedIdentity": {
             "type": "matchRepository"
           }

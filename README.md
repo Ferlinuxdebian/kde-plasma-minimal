@@ -1,6 +1,6 @@
 # Fedora Bootc Imagem Personalizada
 
-Este repositório contém a definição da imagem de sistema operacional baseada em **Fedora 45**, construída com `bootc`. O sistema é imutável, voltado para uso desktop com suporte a drivers Nvidia e interface GNOME.
+Este repositório contém a definição da imagem de sistema operacional baseada em **Fedora 45**, construída com `bootc`. O sistema é imutável, voltado para uso desktop com suporte a drivers Nvidia e interface KDE Plasma Desktop.
 
 Além do `bootc`, a imagem utiliza o `bootc-base-imagectl` na etapa de rechunk do build para otimizar o processo de atualização, dividindo a imagem em camadas adicionais e reduzindo o volume de dados transferidos a cada update do bootc.
 
@@ -9,7 +9,7 @@ Para preservar esse reaproveitamento, o `Containerfile` evita `dnf upgrade` comp
 ## Arquitetura do Projeto
 
 - **Base:** [fedora-bootc](https://quay.io/repository/fedora/fedora-bootc) (Imagem OCI inicializável Oficial do projeto Fedora)
-- **Interface:** GNOME Shell
+- **Interface:** KDE Plasma Desktop
 - **Drivers:** Nvidia via repositório Negativo17, incluídos na imagem
 - **Automação:** GitHub Actions com build diário às 03h45 (horário de Brasília)
 
@@ -38,7 +38,7 @@ Para preservar esse reaproveitamento, o `Containerfile` evita `dnf upgrade` comp
 | Arquivo | Função |
 |---|---|
 | `Containerfile` | Instruções de build da imagem (instalação de pacotes e drivers) |
-| `config/packages/pacotes_desktop` | Lista de pacotes relacionados à interface gráfica (GNOME, Plasma e afins) |
+| `config/packages/pacotes_desktop` | Lista de pacotes relacionados à interface gráfica (Plasma Desktop e afins) |
 | `config/packages/pacotes_necessarios` | Lista de pacotes essenciais ao sistema, acrescida de pacotes de escolha pessoal |
 | `.github/workflows` | Arquivo `.yml` responsável pelo build automático via GitHub Actions |
 | `config/nvidia/10-nvidia-args.toml` | Parâmetros para colocar o driver `nouveau` no blacklist |
@@ -120,7 +120,7 @@ bootc status
 sudo bootc rollback
 
 # Migrar para esta imagem (primeira utilização)
-sudo bootc switch ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45:latest
+sudo bootc switch ghcr.io/ferlinuxdebian/kde-plasma-minimal:latest
 ```
 
 ## Segurança e assinatura
@@ -140,7 +140,7 @@ git clone https://github.com/Ferlinuxdebian/anaconda-webui-bootc-installer.git
 cd anaconda-webui-bootc-installer
 
 # Gera a ISO a partir da imagem assinada publicada no GHCR
-sudo just build ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45:latest
+sudo just build ghcr.io/ferlinuxdebian/kde-plasma-minimal:latest
 sudo just create-iso
 ```
 

@@ -8,7 +8,7 @@ passo 1 e não pule nenhum.
 privada guardada em segredo, e a sua máquina passa a usar a chave pública para
 aceitar somente imagens assinadas por você.
 
-- Imagem deste projeto: `ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45`
+- Imagem deste projeto: `ghcr.io/ferlinuxdebian/kde-plasma-minimal`
 - Chave pública no repositório: `security/cosign.pub`
 - Chave privada: **nunca** entra no repositório
 - Opção do bootc usada no primeiro switch: `--enforce-container-sigpolicy`
@@ -19,7 +19,7 @@ aceitar somente imagens assinadas por você.
 
 Você precisa de:
 
-- o repositório clonado (`cd ~/Projetos/bootc-gnome-minimal-f45`);
+- o repositório clonado (`cd ~/Projetos/kde-plasma-minimal`);
 - `git`, `cosign` e `podman` instalados na sua máquina;
 - acesso de escrita ao repositório no GitHub e ao pacote no GHCR;
 - a senha da chave privada guardada em um gerenciador de senhas.
@@ -67,7 +67,7 @@ chmod 600 ~/cosign-bootc/cosign.key
 Agora copie a pública para o repositório e envie para o GitHub:
 
 ```bash
-cd ~/Projetos/bootc-gnome-minimal-f45
+cd ~/Projetos/kde-plasma-minimal
 install -m644 ~/cosign-bootc/cosign.pub security/cosign.pub
 
 git add security/cosign.pub
@@ -164,8 +164,8 @@ Antes de mexer na máquina, confirme que a imagem publicada está assinada com a
 sua chave pública:
 
 ```bash
-cd ~/Projetos/bootc-gnome-minimal-f45
-IMG=ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45
+cd ~/Projetos/kde-plasma-minimal
+IMG=ghcr.io/ferlinuxdebian/kde-plasma-minimal
 
 cosign verify --key security/cosign.pub "${IMG}:latest" >/dev/null \
   && echo "OK: assinatura válida em :latest"
@@ -196,7 +196,7 @@ agora. Uma máquina na imagem antiga ainda não tem a política nova. Copie os t
 arquivos antes do switch:
 
 ```bash
-cd ~/Projetos/bootc-gnome-minimal-f45
+cd ~/Projetos/kde-plasma-minimal
 
 # Guarde a política atual, se existir
 sudo test -f /etc/containers/policy.json && \
@@ -205,13 +205,13 @@ sudo test -f /etc/containers/policy.json && \
 # Instale a política, a descoberta de assinaturas e a chave pública
 sudo install -Dm644 security/policy.json /etc/containers/policy.json
 sudo install -Dm644 security/registries.d/ghcr.yaml /etc/containers/registries.d/ghcr.yaml
-sudo install -Dm644 security/cosign.pub /etc/pki/containers/bootc-gnome.pub
+sudo install -Dm644 security/cosign.pub /etc/pki/containers/bootc-kde.pub
 ```
 
 Confira o resultado:
 
 ```bash
-sudo jq '.default, .transports.docker["ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45"]' \
+sudo jq '.default, .transports.docker["ghcr.io/ferlinuxdebian/kde-plasma-minimal"]' \
   /etc/containers/policy.json
 ```
 
@@ -220,7 +220,7 @@ O esperado é `"type": "reject"` no `default` e a regra do seu repositório com
 repositório:
 
 ```bash
-sha256sum /etc/pki/containers/bootc-gnome.pub security/cosign.pub
+sha256sum /etc/pki/containers/bootc-kde.pub security/cosign.pub
 ```
 
 Os dois hashes devem ser iguais.
@@ -233,7 +233,7 @@ Agora sim. O comando abaixo baixa a imagem e **verifica a assinatura antes de
 gravar o novo deployment**:
 
 ```bash
-IMG=ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45
+IMG=ghcr.io/ferlinuxdebian/kde-plasma-minimal
 
 sudo bootc switch --enforce-container-sigpolicy "${IMG}:latest"
 ```
@@ -271,8 +271,8 @@ A saída mostra a imagem em execução e o digest. Verifique a assinatura **pelo
 digest** mostrado:
 
 ```bash
-cd ~/Projetos/bootc-gnome-minimal-f45
-IMG=ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45
+cd ~/Projetos/kde-plasma-minimal
+IMG=ghcr.io/ferlinuxdebian/kde-plasma-minimal
 DIG=$(sudo bootc status | grep -oE 'sha256:[0-9a-f]{64}' | head -1)
 
 echo "DIG=[$DIG]"
@@ -285,7 +285,7 @@ cosign verify --key security/cosign.pub "${IMG}@${DIG}" >/dev/null \
 Confirme também que a chave e a política embutidas no sistema são as novas:
 
 ```bash
-sudo sha256sum /etc/pki/containers/bootc-gnome.pub security/cosign.pub
+sudo sha256sum /etc/pki/containers/bootc-kde.pub security/cosign.pub
 sudo jq -r '.default[0].type' /etc/containers/policy.json
 ```
 
@@ -308,8 +308,8 @@ mantém o sistema como está.
 Prove que uma chave errada é recusada. Isso não altera a máquina:
 
 ```bash
-cd ~/Projetos/bootc-gnome-minimal-f45
-IMG=ghcr.io/ferlinuxdebian/bootc-gnome-minimal-f45
+cd ~/Projetos/kde-plasma-minimal
+IMG=ghcr.io/ferlinuxdebian/kde-plasma-minimal
 
 COSIGN_PASSWORD=chave-falsa-123 cosign generate-key-pair --output-key-prefix /tmp/chave-falsa
 
@@ -349,7 +349,7 @@ O esperado é `OK: chave errada recusada`.
 
 | Arquivo no repositório | Destino na imagem | Função |
 | --- | --- | --- |
-| `security/cosign.pub` | `/etc/pki/containers/bootc-gnome.pub` | chave pública confiável |
+| `security/cosign.pub` | `/etc/pki/containers/bootc-kde.pub` | chave pública confiável |
 | `security/policy.json` | `/etc/containers/policy.json` | exige assinatura do seu repositório |
 | `security/registries.d/ghcr.yaml` | `/etc/containers/registries.d/ghcr.yaml` | encontra as assinaturas `.sig` no GHCR |
 
@@ -383,5 +383,5 @@ não confia na chave nova. Faça nesta ordem:
 2. atualize `COSIGN_PRIVATE_KEY` e `COSIGN_PASSWORD` nos secrets;
 3. rode o workflow para publicar uma imagem assinada com a chave nova;
 4. em cada máquina, instale a nova pública em
-   `/etc/pki/containers/bootc-gnome.pub` **antes** do switch;
+   `/etc/pki/containers/bootc-kde.pub` **antes** do switch;
 5. faça o switch e reinicie.
