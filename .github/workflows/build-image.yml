@@ -1,0 +1,162 @@
+name: Build, Push e Assinatura da Imagem Bootc
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - 'security/README.md'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ferlinuxdebian/bootc-gnome-minimal-f45
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build-sign-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            "/usr/local/share/boost" "$AGENT_TOOLSDIRECTORY"
+
+      - name: Gerar metadados do build
+        id: meta
+        run: |
+          VERSION=$(grep '^FROM' Containerfile | head -n 1 | awk -F: '{print $2}' | awk '{print $1}')
+          DATE=$(TZ='America/Sao_Paulo' date +'%Y%m%d-%H%M')
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          PRIMARY="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}-${DATE}"
+
+          echo "version=${VERSION}"     >> "$GITHUB_OUTPUT"
+          echo "date=${DATE}"           >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "primary=${PRIMARY}"     >> "$GITHUB_OUTPUT"
+
+      - name: Login no GHCR (podman)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login \
+            -u "${{ github.actor }}" --password-stdin "${{ env.REGISTRY }}"
+
+      - name: Cache do akmods (kmod NVIDIA reprodutível)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/akmods-cache
+          # Chave única por execução para o cache poder acumular kernels/drivers
+          # novos; o restore-keys sempre pega o cache mais recente.
+          key: akmods-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            akmods-${{ runner.os }}-
+
+      - name: Preparar cache do akmods
+        run: mkdir -p "$RUNNER_TEMP/akmods-cache"
+
+      - name: Build da imagem inicial (como root)
+        run: |
+          sudo podman build \
+            --skip-unused-stages=false \
+            --security-opt label=disable \
+            -t "localhost/bootc-raw:latest" \
+            -f Containerfile \
+            -v "$(pwd):/run/src" \
+            -v "$RUNNER_TEMP/akmods-cache:/var/cache/akmods" \
+            .
+
+      - name: Ajustar permissões do cache do akmods
+        # O podman roda como root; o post-job do actions/cache roda como runner.
+        run: sudo chmod -R a+rX "$RUNNER_TEMP/akmods-cache"
+
+      - name: Rechunk via bootc-base-imagectl (fedora-bootc:45)
+        run: |
+          sudo podman run --rm --privileged \
+            -v /var/lib/containers:/var/lib/containers \
+            quay.io/fedora/fedora-bootc:45 \
+            /usr/libexec/bootc-base-imagectl rechunk \
+            --max-layers 128 \
+            localhost/bootc-raw:latest \
+            "${{ steps.meta.outputs.primary }}"
+
+      - name: Push da tag principal e captura do digest
+        run: |
+          sudo podman push --digestfile /tmp/image-digest \
+            "${{ steps.meta.outputs.primary }}"
+          DIGEST=$(sudo cat /tmp/image-digest)
+          echo "Imagem publicada: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"
+          echo "DIGEST=${DIGEST}" >> "$GITHUB_ENV"
+
+      - name: Instalar cosign
+        # Fixado por SHA: esta Action manipula a chave privada de assinatura.
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+        with:
+          # v2.x grava a assinatura no formato de anexo ".sig", que é o formato
+          # que o bootc/containers-image descobre via use-sigstore-attachments.
+          cosign-release: 'v2.4.3'
+
+      - name: Login no GHCR (cosign)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | cosign login "${{ env.REGISTRY }}" \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Assinar a imagem pelo digest
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"
+
+      - name: Verificar a assinatura (gate de CI)
+        run: |
+          cosign verify --key security/cosign.pub \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"
+
+      - name: Instalar skopeo
+        run: |
+          if ! command -v skopeo >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          skopeo --version
+
+      - name: Aplicar e enviar tags adicionais
+        run: |
+          SHORT_SHA="${{ steps.meta.outputs.short_sha }}"
+          BASE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          DIGEST="${DIGEST}"
+
+          # Copia o manifesto ASSINADO para as tags móveis usando skopeo,
+          # que sobrescreve a tag de destino de forma confiável (o podman push
+          # de uma tag já existente nem sempre atualiza o digest no GHCR).
+          for TAG in "latest" "main" "sha-${SHORT_SHA}"; do
+            echo "→ Copiando manifesto assinado para :${TAG}"
+            sudo skopeo copy \
+              --src-creds  "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+              --dest-creds "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+              "docker://${BASE}@${DIGEST}" \
+              "docker://${BASE}:${TAG}"
+          done
+
+      - name: Verificar que latest aponta para o digest assinado
+        run: |
+          DIGEST="${DIGEST}"
+          LATEST_DIGEST=$(sudo skopeo inspect --format '{{.Digest}}' \
+            "docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest")
+          echo "assinado: ${DIGEST}"
+          echo "latest:   ${LATEST_DIGEST}"
+          [ "${DIGEST}" = "${LATEST_DIGEST}" ] || \
+            { echo "ERRO: latest não aponta para o digest assinado"; exit 1; }
+
+      - name: Verificar assinatura da tag latest
+        run: |
+          cosign verify --key security/cosign.pub \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"

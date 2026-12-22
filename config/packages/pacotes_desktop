@@ -1,0 +1,23 @@
+# Pacote do ambiente Plasma Desktop
+plasma-desktop
+plasma-workspace
+plasma-login-manager
+kcm-plasmalogin
+plasma-setup
+plasma-workspace-wallpapers
+plasma-nm
+plasma-pa
+kscreen
+polkit-kde
+xdg-desktop-portal-kde
+kde-gtk-config
+kdegraphics-thumbnailers
+ffmpegthumbs
+breeze-icon-theme
+breeze-gtk
+dolphin
+konsole
+kio-admin
+libcanberra-backend-pulse
+libcanberra-backend-gstreamer
+libcanberra-backend-alsa
