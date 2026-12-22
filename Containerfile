@@ -126,6 +126,7 @@ RUN for p in \
 RUN test -f /run/build-inputs/security/cosign.pub || \
       { echo "ERRO: crie security/cosign.pub com 'cosign generate-key-pair'"; exit 1; } && \
     install -Dm644 /run/build-inputs/config/nvidia/10-nvidia-args.toml /usr/lib/bootc/kargs.d/10-nvidia-args.toml && \
+    install -Dm644 /run/build-inputs/config/system/environment /etc/environment && \
     install -Dm644 /run/build-inputs/config/system/locale.conf /etc/locale.conf && \
     install -Dm644 /run/build-inputs/config/system/vconsole.conf /etc/vconsole.conf && \
     install -Dm644 /run/build-inputs/config/system/zram-generator.conf /etc/systemd/zram-generator.conf && \

@@ -1,0 +1,5 @@
+# Workaround para KWin 6.8.4 no NVIDIA: durante o modeset inicial, o cursor
+# virava um plano primário 32x32 e o driver rejeitava com EINVAL.
+# Força cursor por software para manter o plano primário em tela cheia.
+# Remover quando o kwin do Fedora incluir o commit upstream bdc9f5b22e (BUG 528906).
+KWIN_FORCE_SW_CURSOR=1
