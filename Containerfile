@@ -140,6 +140,7 @@ RUN test -f /run/build-inputs/security/cosign.pub || \
     ln -vrs /var/opt /opt && \
     ln -vrs /var/usrlocal /usr/local && \
     systemctl enable post-install.timer spice-vdagentd.service && \
+    systemctl --global enable oo7-daemon.service && \
     systemctl mask systemd-remount-fs.service akmods-keygen@akmods-keygen.service && \
     systemctl mask malcontent-timerd.service && \
     if command -v restorecon >/dev/null 2>&1; then restorecon -RFv /etc/containers /etc/pki/containers; fi && \

@@ -1,4 +1,9 @@
 # Pacote do ambiente Plasma Desktop
+# Secret Service do Fedora 45 (substitui o gnome-keyring).
+# O PAM do plasma-login-manager já referencia pam_oo7.so.
+oo7-daemon
+oo7-portal
+pam_oo7
 plasma-desktop
 plasma-workspace
 plasma-login-manager
