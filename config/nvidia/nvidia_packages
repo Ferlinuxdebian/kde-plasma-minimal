@@ -1,12 +1,11 @@
-# Pacotes necessários para o driver NVIDIA 580xx (RPM Fusion)
+# Pacotes necessário para o driver da nvidia
 nvidia-gpu-firmware
 nvidia-modprobe
-nvidia-persistenced
-nvidia-settings-580xx
 opencl-filesystem
-ocl-icd
-pciutils
-which
-xorg-x11-drv-nvidia-580xx-libs
-xorg-x11-drv-nvidia-580xx-cuda-libs
-xorg-x11-drv-nvidia-580xx-power
+libnvidia-cfg
+libnvidia-gpucomp
+libnvidia-ml
+nvidia-driver-cuda-libs
+nvidia-driver-libs
+nvidia-persistenced
+ocl-icd 

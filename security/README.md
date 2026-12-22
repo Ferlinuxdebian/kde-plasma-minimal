@@ -8,8 +8,7 @@ pelo sistema instalado.
 | `cosign.pub` | Chave **pública** de assinatura da imagem. Você precisa gerá-la (`cosign generate-key-pair`) e fazer commit. |
 | `policy.json` | Política do `containers/image` que exige assinatura `sigstoreSigned` para a imagem deste repositório. |
 | `registries.d/ghcr.yaml` | Habilita a descoberta das assinaturas `.sig` no GHCR. |
-| `keys/RPM-GPG-KEY-rpmfusion-free-fedora-45` | Chave pública do RPM Fusion free, usada para validar dependências de compilação do akmods. |
-| `keys/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45` | Chave pública do RPM Fusion nonfree, usada para validar os RPMs da NVIDIA. |
+| `keys/RPM-GPG-KEY-slaanesh` | Chave pública do repositório negativo17, usada para validar os RPMs da NVIDIA. |
 
 ## O que NUNCA deve entrar aqui
 
