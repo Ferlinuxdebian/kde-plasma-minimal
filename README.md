@@ -10,7 +10,7 @@ Para preservar esse reaproveitamento, o `Containerfile` evita `dnf upgrade` comp
 
 - **Base:** [fedora-bootc](https://quay.io/repository/fedora/fedora-bootc) (Imagem OCI inicializável Oficial do projeto Fedora)
 - **Interface:** KDE Plasma Desktop
-- **Drivers:** Nvidia via repositório Negativo17, incluídos na imagem
+- **Drivers:** Nvidia 580 via RPM Fusion, incluídos na imagem
 - **Automação:** GitHub Actions com build diário às 03h45 (horário de Brasília)
 
 ## Estrutura de Arquivos
@@ -52,7 +52,9 @@ Para preservar esse reaproveitamento, o `Containerfile` evita `dnf upgrade` comp
 | `security/policy.json` | Política que exige assinatura da imagem para atualizações |
 | `security/registries.d/ghcr.yaml` | Descoberta das assinaturas cosign no GHCR |
 | `security/cosign.pub` | Chave pública usada para verificar a assinatura da imagem |
-| `security/keys/RPM-GPG-KEY-slaanesh` | Chave pública do repositório negativo17 |
+| `security/keys/RPM-GPG-KEY-rpmfusion-free-fedora-45` | Chave pública do repositório RPM Fusion free |
+| `security/keys/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45` | Chave pública do repositório RPM Fusion nonfree |
+| `config/rpmfusion/` | Configuração dos repositórios RPM Fusion free e nonfree |
 | `docs/` | Guias de instalação, assinatura, OSTree e rpm-ostree (veja a seção [Documentação](#documentação)) |
 
 ## Documentação

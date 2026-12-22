@@ -197,19 +197,19 @@ pular a compilação. Além disso, a compilação em si pode não ser reproduzí
 Trecho do `Containerfile`:
 
 ```dockerfile
-    dnf5 install -y nvidia-driver nvidia-driver-cuda && \
-    nvver="$(rpm -q --qf '%{VERSION}' nvidia-kmod-common)" && \
-    kmodrpm="$(find /var/cache/akmods/nvidia -maxdepth 1 \
-      -name "kmod-nvidia-${KERNEL_VERSION}-${nvver}-*.rpm" -print -quit 2>/dev/null || true)" && \
+    dnf5 install -y akmod-nvidia-580xx xorg-x11-drv-nvidia-580xx-cuda && \
+    nvver="$(rpm -q --qf '%{VERSION}' akmod-nvidia-580xx)" && \
+    kmodrpm="$(find /var/cache/akmods/nvidia-580xx -maxdepth 1 \
+      -name "kmod-nvidia-580xx-${KERNEL_VERSION}-${nvver}-*.rpm" -print -quit 2>/dev/null || true)" && \
     if [ -z "$kmodrpm" ]; then \
       touch /tmp/akmods-start && \
       akmods --kernels "$KERNEL_VERSION" && \
-      kmodrpm="$(find /var/cache/akmods/nvidia -maxdepth 1 \
-        -name "kmod-nvidia-${KERNEL_VERSION}-*.rpm" -newer /tmp/akmods-start -print -quit 2>/dev/null || true)"; \
+      kmodrpm="$(find /var/cache/akmods/nvidia-580xx -maxdepth 1 \
+        -name "kmod-nvidia-580xx-${KERNEL_VERSION}-*.rpm" -newer /tmp/akmods-start -print -quit 2>/dev/null || true)"; \
     fi && \
     if [ -z "$kmodrpm" ]; then \
-      kmodrpm="$(find /var/cache/akmods/nvidia -maxdepth 1 \
-        -name "kmod-nvidia-${KERNEL_VERSION}-*.rpm" -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2-)"; \
+      kmodrpm="$(find /var/cache/akmods/nvidia-580xx -maxdepth 1 \
+        -name "kmod-nvidia-580xx-${KERNEL_VERSION}-*.rpm" -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2-)"; \
     fi && \
     test -n "$kmodrpm" && \
     mkdir -p /run/kmod-out && \
@@ -219,8 +219,7 @@ Trecho do `Containerfile`:
 No estágio final:
 
 ```dockerfile
-COPY --from=builder /etc/yum.repos.d/fedora-nvidia-580.repo \
-    /run/kmod-out/kmod-nvidia*.rpm \
+COPY --from=builder /run/kmod-out/kmod-nvidia-580xx*.rpm \
     /run/build-inputs/
 ```
 
